@@ -1,14 +1,19 @@
-import { Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { JobsService } from './jobs.service';
+import { JobModel } from './models/job.model';
+import { ExecuteJobInput } from './dto/execute-job.input';
 
-@Resolver()
+@Resolver(() => JobModel)
 export class JobsResolver {
   constructor(private readonly jobsService: JobsService) {}
 
-  // Placeholder so the code-first GraphQL schema has a root Query.
-  // Replace with real job queries/mutations as the course progresses.
-  @Query(() => String)
-  health(): string {
-    return 'ok';
+  @Query(() => [JobModel], { name: 'jobs' })
+  getJobs() {
+    return this.jobsService.getJobs();
+  }
+
+  @Mutation(() => JobModel)
+  executeJob(@Args('executeJobInput') executeJobInput: ExecuteJobInput) {
+    return this.jobsService.executeJob(executeJobInput.name);
   }
 }
